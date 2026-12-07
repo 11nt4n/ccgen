@@ -1,0 +1,3 @@
+@props(['status' => 'draft'])
+@php($labels = ['draft'=>'Draf','in_progress'=>'Dalam penyusunan','submitted'=>'Diajukan','in_review'=>'Menunggu review','approved'=>'Disetujui internal','rejected'=>'Perlu perbaikan','changes_requested'=>'Perlu perbaikan','reviewed'=>'Sudah direview','queued'=>'Dalam antrean','processing'=>'Diproses','completed'=>'Selesai','failed'=>'Gagal'])
+<span {{ $attributes->class(['ui-status', 'status-'.$status]) }}><span class="status-dot" aria-hidden="true"></span>{{ $labels[$status] ?? ucfirst(str_replace('_',' ',$status)) }}</span>

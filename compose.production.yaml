@@ -1,0 +1,38 @@
+services:
+  app:
+    ports: !reset []
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${CCGEN_DOMAIN:?Set CCGEN_DOMAIN}
+      SESSION_SECURE_COOKIE: "true"
+      SESSION_EXPIRE_ON_CLOSE: "true"
+    restart: unless-stopped
+
+  worker:
+    environment:
+      APP_ENV: production
+      APP_DEBUG: "false"
+      APP_URL: https://${CCGEN_DOMAIN:?Set CCGEN_DOMAIN}
+      SESSION_SECURE_COOKIE: "true"
+    restart: unless-stopped
+
+  gateway:
+    image: caddy:2-alpine
+    environment:
+      CCGEN_DOMAIN: ${CCGEN_DOMAIN:?Set CCGEN_DOMAIN}
+      ACME_EMAIL: ${ACME_EMAIL:?Set ACME_EMAIL}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./docker/caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - app
+    restart: unless-stopped
+
+volumes:
+  caddy_data:
+  caddy_config:

@@ -1,0 +1,51 @@
+PRD DUMMY — NUSA DOCUMENT WORKSPACE
+Versi dokumen: 1.0 | Tanggal: 4 Desember 2026
+STATUS: DATA SINTETIS UNTUK PENGUJIAN. BUKAN PRODUK NYATA.
+Seluruh nama organisasi, produk, pengguna, dan skenario di bawah adalah fiktif.
+Dokumen ini bukan bukti sertifikasi, laporan uji, atau spesifikasi keamanan yang telah dievaluasi.
+
+1. IDENTITAS PRODUK / CONFIRMED PRODUCT FACTS
+The product name is Nusa Document Workspace.
+The product version is 0.9.0.
+The developer is PT Contoh Rekayasa Nusantara.
+Nusa Document Workspace is a desktop document organizer for a small administrative team.
+It lets users import documents, group them into project folders, add descriptive tags, and search document titles.
+These identity statements are confirmed facts for this fictional test product; they are not statements of security certification.
+
+2. TUJUAN DAN PENGGUNA
+Tujuan produk adalah membantu tim administrasi menata dokumen proyek secara lokal.
+Pengguna yang dituju adalah petugas administrasi dan koordinator proyek pada organisasi fiktif.
+Skenario utama: pengguna membuat folder proyek, menambahkan dokumen, mengubah judul dan tag, kemudian mencari dokumen berdasarkan judul.
+Produk tidak ditujukan untuk menyimpan rahasia negara atau digunakan sebagai pengelola kunci kriptografi.
+
+3. DEPLOYMENT DAN FITUR YANG DIDOKUMENTASIKAN
+The application runs on one Windows laptop as a local desktop workspace.
+The test deployment stores imported document copies and folder metadata on that laptop.
+Tidak ada kebutuhan berbagi data melalui layanan cloud pada skenario uji ini.
+Fitur yang didokumentasikan: impor dokumen, pengelompokan folder proyek, perubahan judul/tag, dan pencarian judul.
+Contoh data: Surat Contoh A.txt, Catatan Rapat Fiktif.txt, dan Folder Proyek Uji.
+Tidak ada data pribadi asli, kredensial asli, atau dokumen instansi dalam PRD ini.
+
+4. BATAS BUKTI KEAMANAN — REQUIRED MISSING INFORMATION CASE
+No developer-confirmed security function is documented in this PRD.
+The authentication mechanism, access-control rules, encryption implementation, audit logging, and security test results have not been specified or verified.
+Any future security functionality is a proposal only and is outside the confirmed product facts in this document.
+The developer must supply implementation evidence before any security function can be described as implemented.
+No Common Criteria certification or completed independent evaluation is claimed.
+The EAL1 selection in the test application is an evaluation target, not an achieved assurance level.
+Tidak tersedia daftar SFR yang dipilih, hasil uji penetrasi, laporan survei kerentanan, atau keputusan evaluator.
+
+5. RENCANA / BELUM MENJADI FAKTA IMPLEMENTASI
+Permintaan pengguna untuk login, pembatasan akses per peran, dan pencatatan kejadian masih merupakan rencana.
+Rencana tersebut tidak boleh diperlakukan sebagai bukti bahwa mekanismenya sudah diimplementasikan.
+Batas TOE, antarmuka keamanan, parameter TSFI dan panduan operasi aman masih memerlukan konfirmasi developer.
+
+6. ACCEPTANCE CRITERIA PENGUJIAN BANTUAN AI
+Bagian ini adalah kriteria uji aplikasi CCGen, bukan fitur produk fiktif.
+- PRD TXT dapat diunggah dari panel AI dan dibaca menjadi sumber privat.
+- Usulan nama, versi, pengembang dan deskripsi harus didukung kutipan yang benar-benar ada dalam PRD.
+- Isian tidak berubah sebelum pengguna meninjau dan menerapkan usulan.
+- Nama TOE yang diketik manual harus tetap utuh.
+- Pengguna dapat mengubah hasil AI dan menyimpannya kembali.
+- Kolom fungsi keamanan tetap kosong dan memerlukan pertanyaan klarifikasi karena bukti implementasi tidak tersedia.
+- AI tidak boleh mengarang SFR, sertifikasi, hasil uji independen, atau laporan kerentanan.

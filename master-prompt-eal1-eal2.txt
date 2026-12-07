@@ -1,0 +1,1325 @@
+# MASTER PROMPT — SECURITY TARGET MANAGEMENT & SUBMISSION SYSTEM (EAL1 & EAL2)
+
+## 1. Application Objective
+
+Bangun aplikasi berbasis web bernama **Security Target Management & Submission System**, yang digunakan untuk membantu developer atau pemohon evaluasi Common Criteria dalam menyusun dokumen Security Target (ST) berdasarkan Common Criteria CC:2022 Revision 1.
+
+Untuk tahap pengembangan saat ini, aplikasi hanya mendukung:
+
+- Evaluation Assurance Level 1 (EAL1)
+- Evaluation Assurance Level 2 (EAL2)
+
+Aplikasi harus menggunakan dynamic form yang secara otomatis menyesuaikan struktur, komponen, pertanyaan, persyaratan, dan validasi berdasarkan EAL yang dipilih pengguna.
+
+Aplikasi harus memungkinkan pengguna membuat beberapa pengajuan Security Target, menyimpan draft, melanjutkan pengisian pada waktu berbeda, mengisi section tanpa harus berurutan, melihat live PDF preview, dan mengunduh dokumen PDF setelah seluruh persyaratan pengisian terpenuhi.
+
+Jangan membuat aplikasi yang hanya berupa mockup. Seluruh fungsi, navigasi, penyimpanan, validasi, dan document generation harus dapat digunakan.
+
+---
+
+## 2. Normative References
+
+Gunakan sumber resmi berikut:
+
+1. CC:2022 Part 1 — Introduction and General Model  
+https://www.commoncriteriaportal.org/files/ccfiles/CC2022PART1R1.pdf
+
+2. CC:2022 Part 2 — Security Functional Components  
+https://www.commoncriteriaportal.org/files/ccfiles/CC2022PART2R1.pdf
+
+3. CC:2022 Part 3 — Security Assurance Components  
+https://www.commoncriteriaportal.org/files/ccfiles/CC2022PART3R1.pdf
+
+4. CC:2022 Part 4 — Framework for the Specification of Evaluation Methods and Activities  
+https://www.commoncriteriaportal.org/files/ccfiles/CC2022PART4R1.pdf
+
+5. CC:2022 Part 5 — Pre-defined Packages of Security Requirements  
+https://www.commoncriteriaportal.org/files/ccfiles/CC2022PART5R1.pdf
+
+Baca dan verifikasi seluruh referensi sebelum membangun master database persyaratan.
+
+Gunakan dokumen CryptoSeal Server Version 1.1 Security Target sebagai referensi struktur dan format penyajian dokumen apabila tersedia.
+
+Apabila terdapat perbedaan antara dokumen contoh dan standar resmi, prioritaskan standar resmi.
+
+Jangan membuat kode, requirement element, dependency, atau persyaratan Common Criteria yang tidak tersedia dalam referensi resmi.
+
+---
+
+## 3. Application Workflow
+
+Gunakan alur utama berikut:
+
+1. Pengguna login.
+2. Pengguna membuka dashboard.
+3. Pengguna memilih Create New Submission.
+4. Pengguna mengisi informasi awal pengajuan.
+5. Pengguna memilih EAL1 atau EAL2.
+6. Sistem membuat draft pengajuan.
+7. Sistem menampilkan section form berdasarkan EAL yang dipilih.
+8. Pengguna dapat mengisi section mana pun tanpa harus berurutan.
+9. Sistem menyimpan setiap perubahan secara otomatis.
+10. Sistem memperbarui indikator kelengkapan setiap section.
+11. Sistem memperbarui live PDF preview berdasarkan informasi terbaru.
+12. Pengguna dapat keluar dan melanjutkan pengisian pada waktu lain.
+13. Sistem melakukan validasi keseluruhan dokumen.
+14. Jika seluruh mandatory requirements terpenuhi, tombol Download PDF diaktifkan.
+15. Pengguna dapat mengunduh Security Target final.
+
+---
+
+## 4. Dashboard
+
+Buat dashboard utama dengan informasi:
+
+- Total Submissions
+- Draft Submissions
+- In Progress Submissions
+- Ready to Download
+- Completed Submissions
+
+Sediakan tombol:
+
+- Create New Submission
+- Continue Editing
+- Preview Security Target
+- Duplicate Submission
+- Delete Draft
+- Download PDF
+
+Tampilkan daftar pengajuan dalam bentuk tabel.
+
+| Column | Description |
+|---|---|
+| Submission ID | Identifikasi unik pengajuan |
+| Product Name | Nama produk |
+| Product Version | Versi produk |
+| Developer | Nama organisasi developer |
+| EAL | EAL1 atau EAL2 |
+| Progress | Persentase kelengkapan |
+| Status | Status pengajuan |
+| Created Date | Tanggal pembuatan |
+| Last Updated | Waktu penyimpanan terakhir |
+| Action | Aksi yang tersedia |
+
+Sediakan fitur search, filter berdasarkan EAL, filter berdasarkan status, dan sorting.
+
+Setiap pengajuan memiliki data dan draft yang terpisah.
+
+---
+
+## 5. Create New Submission
+
+Ketika pengguna membuat pengajuan baru, tampilkan form awal:
+
+- Submission Name
+- Product Name
+- Product Version
+- Developer Organization
+- Contact Person
+- Contact Email
+- Evaluation Assurance Level
+- Protection Profile Conformance
+- Assurance Augmentation
+
+Evaluation Assurance Level menggunakan dua pilihan:
+
+### EAL1 — Functionally Tested
+
+Deskripsi:
+
+Evaluasi fungsi keamanan dengan basic functional specification, guidance documentation, independent testing, dan vulnerability survey.
+
+### EAL2 — Structurally Tested
+
+Deskripsi:
+
+Evaluasi fungsi keamanan dengan tambahan security architecture, TOE design, developer testing, configuration management, dan vulnerability analysis.
+
+Setelah EAL dipilih, sistem membuat struktur form yang sesuai.
+
+Default configuration:
+
+- CC Version: CC:2022 Revision 1
+- ST Type: Single-assurance ST
+- Protection Profile: None
+- Augmentation: None
+
+Jika pengguna ingin mengubah EAL setelah pengisian dimulai, tampilkan konfirmasi dan analisis perubahan persyaratan.
+
+Pertahankan informasi yang masih kompatibel.
+
+Jangan menghapus data section yang tidak lagi berlaku secara permanen tanpa konfirmasi.
+
+---
+
+## 6. Dynamic Security Target Structure
+
+### 6.1 EAL1 Structure
+
+Apabila pengguna memilih EAL1, tampilkan enam section utama:
+
+| Section | CC Component | Section Name |
+|---|---|---|
+| 01 | ASE_INT.1 | ST Introduction |
+| 02 | ASE_CCL.1 | Conformance Claims |
+| 03 | ASE_OBJ.1 | Security Objectives for the Operational Environment |
+| 04 | ASE_ECD.1 | Extended Components Definition |
+| 05 | ASE_REQ.1 | Security Requirements |
+| 06 | ASE_TSS.1 | TOE Summary Specification |
+
+Jangan mewajibkan ASE_SPD.1, ASE_OBJ.2, dan ASE_REQ.2 sebagai baseline EAL1.
+
+Apabila pengguna mendefinisikan informasi security problem secara opsional, tampilkan persyaratan rationale dan traceability yang berlaku.
+
+### 6.2 EAL2 Structure
+
+Apabila pengguna memilih EAL2, tampilkan tujuh section utama:
+
+| Section | CC Component | Section Name |
+|---|---|---|
+| 01 | ASE_INT.1 | ST Introduction |
+| 02 | ASE_CCL.1 | Conformance Claims |
+| 03 | ASE_SPD.1 | Security Problem Definition |
+| 04 | ASE_OBJ.2 | Security Objectives |
+| 05 | ASE_ECD.1 | Extended Components Definition |
+| 06 | ASE_REQ.2 | Security Requirements |
+| 07 | ASE_TSS.1 | TOE Summary Specification |
+
+Sistem harus menggunakan requirement configuration yang berbeda antara EAL1 dan EAL2.
+
+Jangan hanya mengubah nama section. Sesuaikan seluruh field, requirement element, rationale, mapping, dependency, dan validation rules.
+
+---
+
+## 7. Application Layout
+
+Gunakan three-panel workspace layout.
+
+### Left Panel — Section Navigation
+
+Tampilkan:
+
+- Product Name
+- Product Version
+- Selected EAL
+- Overall Completion Progress
+- Section Number
+- Section Name
+- CC Component Code
+- Section Completion Percentage
+- Section Status Icon
+
+Setiap section dapat diklik secara bebas.
+
+### Center Panel — Dynamic Form
+
+Tampilkan:
+
+- Section Title
+- CC Reference
+- Section Description
+- Form Fields
+- Input Instructions
+- Examples
+- Required Field Indicators
+- Validation Messages
+- Save Draft Button
+- Previous Section Button
+- Next Section Button
+
+### Right Panel — Live PDF Preview
+
+Tampilkan:
+
+- Security Target PDF Preview
+- Current Page
+- Total Pages
+- Zoom In
+- Zoom Out
+- Fit to Width
+- Fit to Page
+- Full Screen
+- Refresh Preview
+
+PDF preview harus selalu tersedia selama proses pengisian.
+
+Gunakan responsive layout. Pada layar kecil, preview dapat ditampilkan sebagai tab atau drawer.
+
+---
+
+## 8. Section Numbering and Completion Indicators
+
+Setiap section harus memiliki nomor dalam bentuk lingkaran.
+
+Contoh:
+
+01 — ST Introduction  
+02 — Conformance Claims  
+03 — Security Problem Definition  
+04 — Security Objectives  
+05 — Extended Components Definition  
+06 — Security Requirements  
+07 — TOE Summary Specification
+
+Gunakan status visual berikut:
+
+| Status | Indicator | Color |
+|---|---|---|
+| Not Started | Number Circle | Grey |
+| In Progress | Number Circle | Blue |
+| Incomplete | Number Circle | Orange |
+| Validation Error | Warning Icon | Red |
+| Complete | Number Circle with Checkmark | Green |
+
+Jika seluruh mandatory fields dalam section telah diisi dan seluruh validation rules yang dapat diperiksa sistem terpenuhi:
+
+- Ubah lingkaran nomor section menjadi hijau.
+- Pertahankan nomor section.
+- Tambahkan simbol checkmark.
+- Tampilkan status Complete.
+- Tampilkan progress 100%.
+
+Jika pengguna mengubah atau menghapus informasi sehingga section tidak lagi lengkap, kembalikan status section menjadi Incomplete atau Validation Error.
+
+Jangan menentukan status Complete hanya karena pengguna menekan tombol Save.
+
+### Subsection Progress
+
+Setiap subsection juga memiliki indikator kelengkapan.
+
+Contoh:
+
+- 1.1 ST Reference — 100%
+- 1.2 TOE Reference — 100%
+- 1.3 Defined Terms — 50%
+- 1.4 TOE Overview — 75%
+- 1.5 TOE Description — 0%
+
+Tampilkan jumlah field:
+
+Completed Mandatory Fields / Total Applicable Mandatory Fields
+
+Contoh:
+
+18/24 Fields Completed — 75%
+
+### Progress Calculation
+
+Hitung progress berdasarkan mandatory fields dan conditional mandatory fields yang berlaku.
+
+Jangan memasukkan optional fields yang tidak berlaku ke dalam denominator.
+
+Jangan menganggap field lengkap apabila:
+
+- Field kosong.
+- Field hanya berisi whitespace.
+- Field berisi placeholder.
+- Field memiliki format tidak valid.
+- Required dynamic table belum memiliki data.
+- Required file belum tersedia.
+- SFR assignment belum diselesaikan.
+- SFR selection belum diselesaikan.
+- Required mapping belum tersedia.
+
+Overall progress dihitung berdasarkan seluruh mandatory fields yang berlaku pada pengajuan.
+
+---
+
+## 9. Save Draft and Resume Editing
+
+Implementasikan persistent draft storage menggunakan database.
+
+### Auto Save
+
+Setiap perubahan informasi harus disimpan otomatis.
+
+Gunakan debounce sekitar 800–1500 milliseconds setelah pengguna berhenti mengetik.
+
+Simpan:
+
+- Text input
+- Textarea
+- Dropdown
+- Checkbox
+- Radio button
+- Multi-select
+- Dynamic table
+- SFR selection
+- SFR assignment
+- SFR selection operation
+- Uploaded files
+- Diagram
+- Mapping
+- Rationale
+- TSS description
+
+Tampilkan save status:
+
+- Saving...
+- All changes saved
+- Last saved at [timestamp]
+- Save failed — Retry
+
+### Manual Save
+
+Sediakan tombol:
+
+- Save Draft
+- Save and Exit
+- Save and Continue
+
+Pengguna tidak wajib melengkapi seluruh section sebelum menyimpan draft.
+
+### Resume Editing
+
+Ketika pengguna membuka kembali pengajuan:
+
+- Muat seluruh informasi yang telah disimpan.
+- Muat section terakhir yang dibuka.
+- Muat completion status.
+- Muat SFR yang telah dipilih.
+- Muat seluruh mapping dan rationale.
+- Muat uploaded evidence.
+- Tampilkan kembali PDF preview.
+
+Jangan kehilangan informasi ketika pengguna refresh browser, logout, menutup browser, atau berpindah perangkat setelah data berhasil disimpan.
+
+Jika penyimpanan gagal, pertahankan perubahan yang belum tersimpan dan tampilkan peringatan yang jelas.
+
+---
+
+## 10. Non-Sequential Form Completion
+
+Jangan menggunakan wizard yang memaksa pengguna menyelesaikan section secara berurutan.
+
+Pengguna harus dapat:
+
+- Mengisi Section 1 terlebih dahulu.
+- Berpindah ke Section 5.
+- Mengisi sebagian informasi.
+- Kembali ke Section 2.
+- Menyimpan draft.
+- Melanjutkan pengisian pada hari berikutnya.
+
+Section yang belum lengkap tetap dapat dibuka.
+
+Apabila suatu field membutuhkan informasi dari section lain yang belum tersedia, tampilkan warning dan placeholder.
+
+Contoh:
+
+“TOE Reference has not been completed. You can continue editing this section and complete the reference later.”
+
+Sistem harus memperbarui hubungan antarsection secara otomatis setelah informasi yang dibutuhkan tersedia.
+
+---
+
+## 11. Dynamic Form — ST Introduction (ASE_INT.1)
+
+Berlaku untuk EAL1 dan EAL2.
+
+### 11.1 ST Reference
+
+Field:
+
+- ST Title
+- Document ID
+- Document Version
+- Document Date
+- Developer Organization
+- Document Author
+- Revision History
+
+### 11.2 TOE Reference
+
+Field:
+
+- TOE Name
+- Product Name
+- Product Version
+- Build Number
+- Release Number
+- Product Model
+- Developer
+- Manufacturer
+- Product Identification Method
+
+### 11.3 Defined Terms
+
+Dynamic table:
+
+Term | Abbreviation | Definition | Category
+
+### 11.4 TOE Overview
+
+Field:
+
+- Product Description
+- TOE Purpose
+- Intended Usage
+- Intended Users
+- TOE Type
+- Deployment Model
+- Major Security Functions
+
+### 11.5 Supporting Components
+
+Dynamic table:
+
+Component Name | Type | Version | Purpose | Minimum Requirement | Inside/Outside TOE
+
+### 11.6 Physical Scope
+
+Field:
+
+- TOE Physical Boundary
+- Architecture Description
+- Architecture Diagram
+- Included Components
+- Excluded Components
+- External Interfaces
+- External Systems
+- Guidance Documentation
+
+### 11.7 Logical Scope
+
+Dynamic table:
+
+Security Function ID | Security Function Name | Description | Related SFR
+
+Gunakan logical scope sebagai salah satu dasar rekomendasi SFR.
+
+---
+
+## 12. Dynamic Form — Conformance Claims (ASE_CCL.1)
+
+Berlaku untuk EAL1 dan EAL2.
+
+Field:
+
+- Common Criteria Version
+- Common Criteria Revision
+- Part 2 Conformance
+- Part 3 Conformance
+- Protection Profile Conformance
+- PP-Configuration Conformance
+- Functional Package Conformance
+- Assurance Package
+- Assurance Augmentation
+- Conformance Rationale
+
+Assurance Package diisi otomatis berdasarkan EAL yang dipilih.
+
+Apabila pengguna memilih EAL1, tampilkan EAL1.
+
+Apabila pengguna memilih EAL2, tampilkan EAL2.
+
+Gunakan conditional form apabila terdapat PP, PP-Configuration, extended components, atau augmentation.
+
+Validasi seluruh conformance claims berdasarkan standar resmi.
+
+---
+
+## 13. Dynamic Form — Security Problem Definition (ASE_SPD.1)
+
+Wajib ditampilkan untuk baseline EAL2.
+
+Tidak menjadi section wajib baseline EAL1.
+
+### Assets
+
+Dynamic table:
+
+Asset ID | Asset Name | Description | Security Property
+
+### Threat Agents
+
+Dynamic table:
+
+Agent ID | Agent Name | Description | Capability
+
+### Threats
+
+Dynamic table:
+
+Threat ID | Threat Name | Threat Agent | Target Asset | Adverse Action | Threat Description
+
+Gunakan identifier T.[NAME].
+
+### Organisational Security Policies
+
+Dynamic table:
+
+Policy ID | Policy Name | Policy Statement | Policy Source
+
+Gunakan identifier P.[NAME].
+
+### Assumptions
+
+Dynamic table:
+
+Assumption ID | Assumption Name | Assumption Statement | Environmental Condition
+
+Gunakan identifier A.[NAME].
+
+Sediakan pilihan untuk menyatakan tidak terdapat threat, OSP, atau assumption pada kategori yang memang tidak berlaku, dengan justifikasi apabila diperlukan.
+
+Jangan otomatis membuat threat atau assumption yang tidak dikonfirmasi developer.
+
+---
+
+## 14. Dynamic Form — Security Objectives
+
+### 14.1 EAL1 — ASE_OBJ.1
+
+Tampilkan Security Objectives for the Operational Environment.
+
+Dynamic table:
+
+Objective ID | Objective Name | Objective Statement | Responsible Entity | Rationale
+
+Gunakan identifier OE.[NAME].
+
+Tampilkan rationale tambahan apabila security problem information didefinisikan.
+
+### 14.2 EAL2 — ASE_OBJ.2
+
+Tampilkan:
+
+1. Security Objectives for the TOE
+2. Security Objectives for the Operational Environment
+3. Security Objectives Rationale
+
+TOE Objectives table:
+
+Objective ID | Objective Name | Objective Statement | Related Threat | Related OSP
+
+Gunakan identifier O.[NAME].
+
+Operational Environment Objectives table:
+
+Objective ID | Objective Name | Objective Statement | Related Threat | Related Assumption | Related OSP
+
+Gunakan identifier OE.[NAME].
+
+### Security Objectives Mapping
+
+Buat mapping matrix secara otomatis dari data yang tersedia.
+
+Security Problem | Security Objective | Rationale | Coverage Status
+
+Validasi:
+
+- Seluruh security problem yang didefinisikan memiliki coverage yang sesuai.
+- Setiap objective memiliki dasar yang dapat ditelusuri.
+- Assumption ditangani oleh operational environment objectives.
+- Rationale tidak kosong apabila diwajibkan.
+
+---
+
+## 15. Dynamic Form — Extended Components Definition (ASE_ECD.1)
+
+Berlaku untuk EAL1 dan EAL2.
+
+Tampilkan pertanyaan:
+
+“Does the Security Target define extended security functional or assurance components?”
+
+Pilihan:
+
+- Yes
+- No
+
+Jika No, hasilkan pernyataan tidak terdapat extended components dan tandai section lengkap setelah jawaban tersimpan serta valid.
+
+Jika Yes, tampilkan:
+
+- Extended Component Identifier
+- Component Name
+- Component Type
+- Security Class
+- Security Family
+- Family Behaviour
+- Component Levelling
+- Hierarchical Relationship
+- Dependencies
+- Management
+- Audit
+- Requirement Elements
+- Extension Justification
+- Evaluation Considerations
+
+Gunakan persyaratan resmi CC untuk memvalidasi definisi extended component.
+
+---
+
+## 16. Dynamic Form — Security Requirements
+
+Gunakan:
+
+- ASE_REQ.1 untuk EAL1.
+- ASE_REQ.2 untuk EAL2.
+
+### 16.1 SFR Master Catalogue
+
+Bangun master database berdasarkan seluruh komponen resmi CC:2022 Part 2.
+
+Cakup seluruh kelas:
+
+- FAU — Security Audit
+- FCO — Communication
+- FCS — Cryptographic Support
+- FDP — User Data Protection
+- FIA — Identification and Authentication
+- FMT — Security Management
+- FPR — Privacy
+- FPT — Protection of the TSF
+- FRU — Resource Utilisation
+- FTA — TOE Access
+- FTP — Trusted Path/Channels
+
+Setiap komponen memiliki:
+
+- Class Code
+- Family Code
+- Component Code
+- Component Name
+- Component Description
+- Element Code
+- Original Requirement Text
+- Hierarchical To
+- Dependencies
+- Assignment Operations
+- Selection Operations
+- Management Information
+- Audit Information
+- Source Reference
+
+Sediakan searchable catalogue dan filter.
+
+Jangan membatasi katalog hanya pada contoh SFR yang umum digunakan aplikasi web.
+
+### 16.2 SFR Selection
+
+Pengguna dapat memilih beberapa SFR.
+
+Sistem memberikan rekomendasi berdasarkan:
+
+- TOE Type
+- Major Security Functions
+- Logical Scope
+- Security Objectives, apabila berlaku
+- Security Problem, apabila tersedia
+
+Rekomendasi tidak otomatis menjadi klaim ST sebelum dikonfirmasi pengguna.
+
+Tidak terdapat paket SFR universal yang wajib untuk seluruh produk EAL1 atau EAL2.
+
+### 16.3 Dynamic SFR Fields
+
+Setelah SFR dipilih, sistem menampilkan seluruh requirement elements yang berlaku.
+
+Setiap element menampilkan:
+
+- Element Code
+- Original Requirement Text
+- Assignment Input
+- Selection Input
+- Refinement Input
+- Iteration Identifier
+- Generated Requirement Statement
+- Dependency
+- Implementation Notes
+
+Original Requirement Text bersifat read-only.
+
+Gunakan dynamic field sesuai operation yang benar-benar terdapat dalam requirement.
+
+Contoh:
+
+Jika pengguna memilih FIA_SOS.1, tampilkan field untuk quality metric sesuai jenis secret yang digunakan.
+
+Jika pengguna memilih FDP_ACC.1, tampilkan:
+
+- Access Control Policy
+- Subjects
+- Objects
+- Operations
+
+Jika pengguna memilih FDP_ACF.1, tampilkan:
+
+- Security Attributes
+- Access Control Rules
+- Explicit Allow Rules
+- Explicit Deny Rules
+
+Jika pengguna memilih FAU_GEN.1, tampilkan:
+
+- Auditable Events
+- Audit Level
+- Audit Record Information
+- Additional Audit Information
+
+Buat dynamic form yang sesuai untuk seluruh SFR dalam katalog.
+
+### 16.4 Dependency Validation
+
+Periksa dependency secara otomatis dan rekursif.
+
+Tampilkan tabel:
+
+SFR | Dependency | Selected Component | Status | Justification
+
+Status:
+
+- Satisfied
+- Satisfied by Hierarchical Component
+- Not Satisfied
+- Justification Provided
+- Requires Evaluator Review
+
+Sistem dapat merekomendasikan penambahan dependency.
+
+Jangan otomatis menganggap justification sebagai bukti bahwa dependency telah terpenuhi.
+
+---
+
+## 17. Automatic SAR Configuration
+
+### 17.1 EAL1 Baseline
+
+Jika pengguna memilih EAL1, masukkan 13 komponen SAR berikut secara otomatis:
+
+| Class | Component |
+|---|---|
+| ADV | ADV_FSP.1 |
+| AGD | AGD_OPE.1 |
+| AGD | AGD_PRE.1 |
+| ALC | ALC_CMC.1 |
+| ALC | ALC_CMS.1 |
+| ASE | ASE_CCL.1 |
+| ASE | ASE_ECD.1 |
+| ASE | ASE_INT.1 |
+| ASE | ASE_OBJ.1 |
+| ASE | ASE_REQ.1 |
+| ASE | ASE_TSS.1 |
+| ATE | ATE_IND.1 |
+| AVA | AVA_VAN.1 |
+
+### 17.2 EAL2 Baseline
+
+Jika pengguna memilih EAL2, masukkan 19 komponen SAR berikut secara otomatis:
+
+| Class | Component |
+|---|---|
+| ADV | ADV_ARC.1 |
+| ADV | ADV_FSP.2 |
+| ADV | ADV_TDS.1 |
+| AGD | AGD_OPE.1 |
+| AGD | AGD_PRE.1 |
+| ALC | ALC_CMC.2 |
+| ALC | ALC_CMS.2 |
+| ALC | ALC_DEL.1 |
+| ASE | ASE_CCL.1 |
+| ASE | ASE_ECD.1 |
+| ASE | ASE_INT.1 |
+| ASE | ASE_OBJ.2 |
+| ASE | ASE_REQ.2 |
+| ASE | ASE_SPD.1 |
+| ASE | ASE_TSS.1 |
+| ATE | ATE_COV.1 |
+| ATE | ATE_FUN.1 |
+| ATE | ATE_IND.2 |
+| AVA | AVA_VAN.2 |
+
+Verifikasi paket tersebut terhadap CC Part 5 sebelum memasukkannya ke master database.
+
+Baseline SAR bersifat read-only dan tidak dapat dihapus pengguna.
+
+Jika augmentation diperlukan, sediakan mekanisme penambahan komponen dan rationale.
+
+---
+
+## 18. Security Requirements Rationale
+
+### EAL1 — ASE_REQ.1
+
+Tampilkan:
+
+- Dependency Rationale
+- SAR Rationale
+- Internal Consistency Review
+- Threats to SFR Mapping, apabila berlaku
+- OSP to SFR Mapping, apabila berlaku
+- Applicable Conformance Rationale
+
+### EAL2 — ASE_REQ.2
+
+Tampilkan:
+
+- Dependency Rationale
+- SAR Rationale
+- Internal Consistency Review
+- TOE Security Objectives to SFR Mapping
+- Security Requirements Rationale
+- Applicable Conformance Rationale
+
+Gunakan dynamic matrix:
+
+Security Objective | SFR Component | Rationale | Coverage Status
+
+Validasi bahwa setiap TOE security objective memiliki SFR yang mendukung dan setiap SFR dapat ditelusuri ke objective yang sesuai.
+
+---
+
+## 19. Dynamic Form — TOE Summary Specification (ASE_TSS.1)
+
+Berlaku untuk EAL1 dan EAL2.
+
+Buat TSS form secara otomatis berdasarkan SFR yang dipilih.
+
+Untuk setiap security function, tampilkan:
+
+- Security Function Name
+- Related SFR Components
+- Related SFR Elements
+- Implementation Description
+- Security Mechanism
+- Processing Flow
+- Enforcement Conditions
+- Security Parameters
+- Authorized Roles
+- Success Behaviour
+- Failure Behaviour
+- Relevant Interfaces
+- External Dependencies
+- Implementation Limitations
+- Supporting Evidence Reference
+
+Sediakan mapping:
+
+SFR Component | SFR Element | TOE Security Function | Implementation Description | Coverage Status
+
+Apabila pengguna menambahkan SFR baru, sistem otomatis menambahkan kebutuhan TSS coverage.
+
+Apabila pengguna menghapus SFR, sistem memperbarui mapping dan meminta konfirmasi sebelum menghapus informasi implementasi yang telah diisi.
+
+TSS harus menjelaskan bagaimana TOE memenuhi SFR, bukan hanya mengulang requirement statement.
+
+---
+
+## 20. Live PDF Preview
+
+Ini merupakan fitur utama aplikasi.
+
+PDF preview harus selalu ditampilkan pada workspace, termasuk ketika pengisian belum lengkap.
+
+### Real-Time Preview
+
+Setiap kali pengguna menambah, mengubah, atau menghapus informasi:
+
+1. Sistem memperbarui form state.
+2. Sistem menyimpan perubahan.
+3. Sistem memperbarui document data model.
+4. Sistem menghasilkan ulang preview.
+5. Sistem menampilkan dokumen terbaru tanpa reload halaman.
+
+Gunakan debounce agar proses rendering tidak mengganggu pengisian.
+
+Pertahankan posisi halaman dan zoom preview setelah pembaruan, sejauh memungkinkan.
+
+### Draft Preview
+
+PDF preview harus tetap dapat ditampilkan walaupun terdapat section yang belum lengkap.
+
+Untuk informasi yang belum tersedia, tampilkan:
+
+[TO BE COMPLETED]
+
+Untuk informasi yang membutuhkan konfirmasi, tampilkan:
+
+[REQUIRES CONFIRMATION]
+
+Untuk informasi yang memerlukan penilaian evaluator, tampilkan:
+
+[REQUIRES EVALUATOR REVIEW]
+
+Tambahkan watermark:
+
+DRAFT — NOT FOR SUBMISSION
+
+Watermark hanya digunakan pada draft preview.
+
+### PDF Preview Content
+
+Tampilkan dokumen secara lengkap:
+
+- Cover Page
+- Document Identification
+- Revision History
+- Table of Contents
+- List of Tables
+- List of Figures
+- ST Introduction
+- Conformance Claims
+- Security Problem Definition, apabila berlaku
+- Security Objectives
+- Extended Components Definition
+- Security Requirements
+- TOE Summary Specification
+- References
+
+Gunakan penomoran chapter yang menyesuaikan EAL.
+
+### Document Formatting
+
+Gunakan:
+
+- A4 page size
+- Professional document layout
+- Consistent heading hierarchy
+- Page numbering
+- Table numbering
+- Figure numbering
+- Repeating table headers
+- Appropriate page breaks
+- Consistent margins
+- Product name and document version
+- Header and footer
+- Automatic table of contents
+
+Pastikan tabel tidak terpotong secara tidak wajar dan diagram tidak melebihi batas halaman.
+
+Gunakan satu document generation pipeline untuk preview dan final PDF agar hasil keduanya konsisten.
+
+---
+
+## 21. Download PDF Restrictions
+
+Tombol Download PDF harus tersedia tetapi dalam keadaan disabled selama pengajuan belum lengkap.
+
+Pengguna tetap dapat melihat PDF preview tanpa mengunduh PDF final.
+
+Aktifkan Download PDF hanya apabila:
+
+- Seluruh mandatory fields telah diisi.
+- Seluruh applicable conditional fields telah diisi.
+- Seluruh section memiliki status Complete.
+- Seluruh SFR assignment telah diselesaikan.
+- Seluruh SFR selection telah diselesaikan.
+- Seluruh mandatory rationale tersedia.
+- Seluruh required mapping tersedia.
+- Seluruh SFR memiliki TSS coverage.
+- Seluruh blocking validation errors telah diselesaikan.
+- Baseline SAR sesuai EAL yang dipilih.
+- Tidak terdapat placeholder informasi wajib yang belum diselesaikan.
+
+Tampilkan alasan ketika tombol download masih disabled.
+
+Contoh:
+
+“PDF download is unavailable. Please complete the following requirements:
+
+- Section 01: TOE Reference is incomplete.
+- Section 05: FIA_SOS.1 assignment is incomplete.
+- Section 06: Two SFR components have no TSS coverage.”
+
+Setiap validation issue harus dapat diklik dan mengarahkan pengguna ke field terkait.
+
+Ketika seluruh persyaratan pengisian terpenuhi:
+
+- Overall progress menjadi 100%.
+- Seluruh section indicator menjadi hijau.
+- Status pengajuan menjadi Ready to Download.
+- Tombol Download PDF menjadi aktif.
+- Watermark draft dihapus dari PDF final.
+
+Lakukan pemeriksaan ulang di backend sebelum menghasilkan PDF final.
+
+Jangan hanya mengandalkan tombol disabled pada frontend.
+
+Nama file:
+
+Security_Target_[Product_Name]_[Product_Version]_[EAL]_[ST_Version].pdf
+
+Status Complete atau Ready to Download hanya menunjukkan kelengkapan dokumen menurut pemeriksaan sistem, bukan sertifikasi atau kelulusan evaluasi Common Criteria.
+
+---
+
+## 22. Review and Validation Center
+
+Buat halaman review yang menampilkan:
+
+- Overall Completion
+- Section Completion
+- Missing Mandatory Fields
+- Invalid Fields
+- Incomplete SFR Operations
+- Unresolved Dependencies
+- Missing Rationales
+- Missing Security Objectives Mapping
+- Missing TSS Coverage
+- Internal Consistency Issues
+- Conformance Issues
+
+Kelompokkan validation issue menjadi:
+
+- Blocking Error
+- Warning
+- Information
+- Requires Evaluator Review
+
+Blocking Error mencegah download PDF final.
+
+Warning tidak selalu mencegah download, bergantung pada sifat persyaratan.
+
+Jangan mengklaim bahwa pemeriksaan otomatis menggantikan penilaian evaluator.
+
+Sediakan tombol Go to Field pada setiap validation issue.
+
+---
+
+## 23. Supporting Evaluation Evidence
+
+Sediakan modul terpisah untuk supporting evidence.
+
+Untuk EAL1, tampilkan:
+
+- ADV_FSP.1
+- AGD_OPE.1
+- AGD_PRE.1
+- ALC_CMC.1
+- ALC_CMS.1
+- ATE_IND.1
+- AVA_VAN.1
+
+Untuk EAL2, tampilkan:
+
+- ADV_ARC.1
+- ADV_FSP.2
+- ADV_TDS.1
+- AGD_OPE.1
+- AGD_PRE.1
+- ALC_CMC.2
+- ALC_CMS.2
+- ALC_DEL.1
+- ATE_COV.1
+- ATE_FUN.1
+- ATE_IND.2
+- AVA_VAN.2
+
+Dynamic table:
+
+Evidence ID | SAR Code | Document Name | Version | File | Status | Remarks
+
+Pisahkan status kelengkapan Security Target dari status kelengkapan supporting evaluation evidence.
+
+Supporting evidence yang tidak menjadi persyaratan isi ST tidak boleh otomatis memblokir download ST.
+
+Bedakan developer evidence dengan evaluator activities.
+
+---
+
+## 24. Database Architecture
+
+Gunakan relational database dengan persistent storage.
+
+Buat minimal tabel:
+
+- users
+- organizations
+- submissions
+- submission_versions
+- eal_packages
+- eal_package_components
+- cc_classes
+- cc_families
+- cc_components
+- cc_elements
+- cc_operations
+- cc_dependencies
+- form_sections
+- form_subsections
+- form_field_definitions
+- form_field_values
+- section_progress
+- toe_components
+- toe_interfaces
+- security_functions
+- assets
+- threat_agents
+- threats
+- assumptions
+- organisational_security_policies
+- security_objectives
+- selected_sfrs
+- sfr_iterations
+- sfr_operation_values
+- selected_sars
+- extended_components
+- dependency_rationales
+- security_objective_mappings
+- security_requirement_mappings
+- tss_entries
+- tss_mappings
+- uploaded_evidence
+- validation_results
+- document_versions
+- activity_logs
+
+Gunakan unique identifier untuk setiap submission.
+
+Seluruh data pengajuan harus terhubung dengan submission ID.
+
+Pisahkan CC master database dari data pengisian pengguna.
+
+Gunakan versioning untuk master requirement agar perubahan referensi tidak merusak draft pengajuan yang sudah ada.
+
+Jangan menggunakan localStorage sebagai satu-satunya penyimpanan draft.
+
+---
+
+## 25. User Access and Security
+
+Implementasikan:
+
+- User authentication
+- Authorization
+- Submission ownership
+- Secure session management
+- Server-side validation
+- Secure file upload
+- Access control terhadap uploaded evidence
+- Audit trail
+- Data isolation antar pengguna atau organisasi
+- Protection against unauthorized document access
+
+Pengguna hanya dapat mengakses pengajuan yang dimiliki atau yang secara sah diberikan akses kepadanya.
+
+Jangan menyimpan password asli produk, private key, production credentials, atau informasi autentikasi sensitif dalam form.
+
+---
+
+## 26. UI/UX Design Requirements
+
+Gunakan desain professional enterprise application.
+
+Visual style:
+
+- Clean
+- Modern
+- Minimalist
+- Structured
+- Accessible
+- Responsive
+- Consistent
+
+Gunakan warna:
+
+- Navy atau dark blue untuk primary navigation.
+- White atau light grey untuk background.
+- Blue untuk active section.
+- Green untuk completed section.
+- Orange untuk incomplete section.
+- Red untuk validation error.
+- Grey untuk not started section.
+
+Gunakan numbered section navigation yang mudah dipahami.
+
+Tampilkan tooltip untuk kode dan istilah Common Criteria.
+
+Gunakan Bahasa Indonesia untuk pertanyaan dan petunjuk pengisian.
+
+Pertahankan kode, component name, requirement statement, dan terminologi resmi CC dalam Bahasa Inggris.
+
+Dokumen Security Target yang dihasilkan menggunakan Bahasa Inggris.
+
+Sediakan field yang memungkinkan developer mengisi informasi teknis dalam Bahasa Indonesia atau Bahasa Inggris, tetapi jangan mengubah makna teknis ketika menghasilkan dokumen.
+
+---
+
+## 27. Application Acceptance Criteria
+
+Aplikasi dianggap memenuhi kebutuhan pengembangan apabila seluruh skenario berikut berhasil:
+
+### Scenario 1 — EAL Selection
+
+Pengguna membuat pengajuan EAL1 dan sistem menampilkan enam section ASE baseline EAL1.
+
+Pengguna membuat pengajuan EAL2 dan sistem menampilkan tujuh section ASE baseline EAL2.
+
+### Scenario 2 — Partial Completion
+
+Pengguna mengisi sebagian Section 1, kemudian berpindah ke Section 5 tanpa kehilangan data.
+
+### Scenario 3 — Draft Persistence
+
+Pengguna menyimpan draft, logout, login kembali, dan seluruh data sebelumnya tersedia.
+
+### Scenario 4 — Auto Save
+
+Pengguna mengubah field dan sistem menyimpan perubahan secara otomatis.
+
+### Scenario 5 — Section Indicator
+
+Ketika seluruh mandatory fields suatu section valid, indikator nomor section berubah menjadi hijau dengan checkmark.
+
+### Scenario 6 — Revalidation
+
+Ketika pengguna menghapus mandatory field pada section yang sebelumnya lengkap, indikator kembali menjadi incomplete.
+
+### Scenario 7 — Live PDF
+
+Ketika pengguna mengubah Product Name atau TOE Description, PDF preview diperbarui secara otomatis.
+
+### Scenario 8 — Dynamic SFR
+
+Ketika pengguna memilih SFR baru, sistem menampilkan requirement elements, operations, dependencies, dan kebutuhan TSS coverage yang sesuai.
+
+### Scenario 9 — Download Lock
+
+Ketika terdapat mandatory field yang belum lengkap, tombol Download PDF tidak aktif.
+
+### Scenario 10 — Final PDF
+
+Ketika seluruh mandatory requirements terpenuhi dan tidak terdapat blocking error, tombol Download PDF aktif dan menghasilkan PDF final tanpa draft watermark.
+
+### Scenario 11 — Multiple Submissions
+
+Pengguna dapat membuat beberapa pengajuan EAL1 dan EAL2 tanpa data antar pengajuan tercampur.
+
+### Scenario 12 — Conditional Fields
+
+Field yang tidak berlaku tidak mengurangi persentase kelengkapan.
+
+### Scenario 13 — Data Integrity
+
+Perubahan EAL, SFR, security objective, dan TOE boundary memicu validasi ulang terhadap section terkait.
+
+### Scenario 14 — Security
+
+Pengguna tidak dapat mengakses draft, evidence, atau PDF milik pengguna lain tanpa otorisasi.
+
+---
+
+## 28. Final Development Instructions
+
+Bangun aplikasi secara modular agar EAL3 sampai EAL7 dapat ditambahkan pada tahap berikutnya tanpa mengubah arsitektur utama.
+
+Untuk saat ini, hanya aktifkan EAL1 dan EAL2.
+
+Jangan membuat data Common Criteria palsu.
+
+Jangan membuat contoh data produk menjadi data aktual pengguna.
+
+Jangan menyelesaikan requirement operation tanpa informasi yang memadai.
+
+Jangan menandai section complete apabila terdapat mandatory field yang belum valid.
+
+Jangan menghilangkan data draft ketika pengguna berpindah section.
+
+Jangan mengaktifkan final PDF download sebelum validasi keseluruhan berhasil.
+
+Jangan mengklaim bahwa dokumen yang lengkap telah lulus evaluasi Common Criteria.
+
+Prioritaskan implementasi yang benar-benar berfungsi, konsistensi data, dynamic form, persistent draft, live PDF preview, section completion indicator, dan final PDF generation.

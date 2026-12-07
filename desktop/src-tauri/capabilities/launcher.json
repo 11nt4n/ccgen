@@ -1,0 +1,12 @@
+{
+  "identifier": "launcher",
+  "description": "Only bundled launcher may configure and connect to the server. Remote workspace receives no native permissions.",
+  "local": true,
+  "windows": [
+    "launcher"
+  ],
+  "permissions": [
+    "allow-load-settings",
+    "allow-connect-server"
+  ]
+}

@@ -1,0 +1,50 @@
+{
+    "$schema":  "https://schema.tauri.app/config/2",
+    "productName":  "CCGen Desktop",
+    "version":  "0.1.0",
+    "identifier":  "id.tkss.ccgen",
+    "build":  {
+                  "frontendDist":  "../ui"
+              },
+    "app":  {
+                "windows":  [
+
+                            ],
+                "withGlobalTauri":  true,
+                "security":  {
+                                 "csp":  "default-src \u0027self\u0027; script-src \u0027self\u0027; style-src \u0027self\u0027; img-src \u0027self\u0027 data:; connect-src ipc: http://ipc.localhost; object-src \u0027none\u0027; base-uri \u0027none\u0027; frame-src \u0027none\u0027; form-action \u0027none\u0027",
+                                 "capabilities":  [
+                                                      "launcher"
+                                                  ]
+                             }
+            },
+    "bundle":  {
+                   "active":  true,
+                   "targets":  [
+                                   "nsis"
+                               ],
+                   "category":  "Productivity",
+                   "shortDescription":  "Security Target Workspace",
+                   "icon":  [
+                                "icons/icon.ico",
+                                "icons/128x128.png"
+                            ],
+                   "windows":  {
+                                   "webviewInstallMode":  {
+                                                              "type":  "fixedRuntime",
+                                                              "path":  "webview2"
+                                                          },
+                                   "nsis":  {
+                                                "displayLanguageSelector":  false,
+                                                "languages":  [
+                                                                  "English"
+                                                              ],
+                                                "installMode":  "currentUser",
+                                                "installerHooks":  "installer-hooks.nsh",
+                                                "template":  "installer-template.nsi",
+                                                "compression":  "zlib"
+                                            }
+                               },
+                   "useLocalToolsDir":  true
+               }
+}

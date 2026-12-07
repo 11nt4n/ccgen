@@ -1,0 +1,3 @@
+<x-layouts.app title="Pembaruan">
+<div class="page-heading"><div><p class="ui-caption">Aktivitas workspace</p><h1>Pembaruan proyek</h1><p>Riwayat aktivitas dari proyek yang jejak auditnya dapat Anda akses.</p></div></div><section class="ui-card">@forelse($events as $event)<article class="activity-item"><span><x-ui.icon name="clock"/></span><div><strong class="text-sm">{{ $event->project_name }}</strong><p>{{ str_replace('.',' / ',$event->action) }}</p><small>{{ $event->actor_name ?? 'Akun dihapus' }} · {{ $event->created_at }}</small></div></article>@empty<x-ui.empty icon="clock" title="Belum ada pembaruan" description="Aktivitas proyek akan muncul sesuai hak akses Anda."/>@endforelse<div class="mt-6">{{ $events->links() }}</div></section>
+</x-layouts.app>

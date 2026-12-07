@@ -1,0 +1,2 @@
+@props(['title', 'description' => '', 'icon' => 'folder'])
+<div class="ui-empty"><span class="ui-empty-icon"><x-ui.icon :name="$icon"/></span><h3>{{ $title }}</h3><p>{{ $description }}</p>{{ $slot }}</div>

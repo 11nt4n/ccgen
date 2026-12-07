@@ -1,0 +1,86 @@
+<?php
+
+use App\Http\Controllers\Auth\PasswordController;
+use App\Http\Controllers\Auth\SessionController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\CatalogController;
+use App\Http\Controllers\EvidenceController;
+use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\ReviewController;
+use App\Http\Controllers\AiController;
+use App\Http\Controllers\ProjectController;
+use App\Http\Controllers\WorkbenchController;
+use App\Models\Project;
+use Illuminate\Support\Facades\Route;
+
+Route::redirect('/', '/dashboard');
+Route::view('/privacy', 'privacy')->name('privacy');
+
+Route::middleware('guest')->group(function () {
+    Route::get('/login', [SessionController::class, 'create'])->name('login');
+    Route::post('/login', [SessionController::class, 'store'])->middleware('throttle:5,1');
+    Route::get('/forgot-password', [PasswordController::class, 'requestForm'])->name('password.request');
+    Route::post('/forgot-password', [PasswordController::class, 'sendLink'])->middleware('throttle:3,1')->name('password.email');
+    Route::get('/reset-password/{token}', [PasswordController::class, 'resetForm'])->name('password.reset');
+    Route::post('/reset-password', [PasswordController::class, 'reset'])->middleware('throttle:5,1')->name('password.update');
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('/logout', [SessionController::class, 'destroy'])->name('logout');
+    Route::get('/dashboard', DashboardController::class)->name('dashboard');
+    Route::get('/catalog', [CatalogController::class, 'index'])->name('catalog.index');
+    Route::post('/catalog/standards', [CatalogController::class, 'standard'])->name('catalog.standards.store');
+    Route::post('/catalog/standards/{standard}/sources', [CatalogController::class, 'source'])->name('catalog.sources.store');
+    Route::post('/catalog/standards/{standard}/components', [CatalogController::class, 'component'])->name('catalog.components.store');
+    Route::post('/catalog/standards/{standard}/eals', [CatalogController::class, 'eal'])->name('catalog.eals.store');
+    Route::post('/catalog/standards/{standard}/eal-sar', [CatalogController::class, 'mapSar'])->name('catalog.eal_sar.store');
+    Route::post('/catalog/{kind}/{id}/approve', [CatalogController::class, 'approve'])->name('catalog.approve');
+    Route::get('/projects', [\App\Http\Controllers\WorkspaceController::class, 'projects'])->name('projects.index');
+    Route::get('/documents', [\App\Http\Controllers\WorkspaceController::class, 'documents'])->name('documents.index');
+    Route::get('/updates', [\App\Http\Controllers\WorkspaceController::class, 'updates'])->name('updates.index');
+    Route::get('/projects/create', [ProjectController::class, 'create'])->name('projects.create');
+    Route::get('/projects/{project}/workbench', [WorkbenchController::class, 'show'])->name('projects.workbench');
+    Route::post('/projects/{project}/assurance-reviewers', [\App\Http\Controllers\Eal1AssuranceController::class, 'assignReviewer'])->middleware('throttle:eal1-reviewers')->name('projects.assurance.reviewers');
+    Route::get('/projects/{project}/assurance', [\App\Http\Controllers\Eal1AssuranceController::class, 'index'])->name('projects.assurance.index');
+    Route::post('/projects/{project}/assurance/{component}', [\App\Http\Controllers\Eal1AssuranceController::class, 'save'])->middleware('throttle:eal1-write')->name('projects.assurance.save');
+    Route::get('/projects/{project}/assurance/preview.pdf', [\App\Http\Controllers\Eal1AssuranceController::class, 'preview'])->middleware('throttle:eal1-pdf')->name('projects.assurance.preview');
+    Route::get('/projects/{project}/evidence', [EvidenceController::class, 'index'])->name('projects.evidence.index');
+    Route::get('/projects/{project}/documents', [DocumentController::class, 'index'])->name('projects.documents.index');
+    Route::post('/projects/{project}/documents', [DocumentController::class, 'generate'])->name('projects.documents.generate');
+    Route::get('/projects/{project}/documents/{artifact}/download', [DocumentController::class, 'download'])->name('projects.documents.download');
+    Route::get('/projects/{project}/documents/{artifact}/review', [ReviewController::class, 'show'])->name('projects.documents.review');
+    Route::post('/projects/{project}/documents/{artifact}/review/{section}', [ReviewController::class, 'review'])->name('projects.documents.review.store');
+    Route::post('/projects/{project}/documents/{artifact}/approve', [ReviewController::class, 'approve'])->name('projects.documents.approve');
+    Route::get('/projects/{project}/audit', [ReviewController::class, 'audit'])->name('projects.audit');
+    Route::get('/projects/{project}/assistant/panel', [\App\Http\Controllers\StAiBatchController::class, 'state'])->name('projects.assistant.panel');
+    Route::post('/projects/{project}/assistant/batches', [\App\Http\Controllers\StAiBatchController::class, 'start'])->middleware('throttle:ai-start')->name('projects.assistant.batches.start');
+    Route::post('/projects/{project}/assistant/batches/{batch}/apply', [\App\Http\Controllers\StAiBatchController::class, 'apply'])->middleware('throttle:ai-apply')->name('projects.assistant.batches.apply');
+    Route::post('/projects/{project}/assistant/batches/{batch}/cancel', [\App\Http\Controllers\StAiBatchController::class, 'cancel'])->name('projects.assistant.batches.cancel');
+    Route::get('/projects/{project}/assistant', [\App\Http\Controllers\StAssistantController::class, 'index'])->name('projects.assistant.index');
+    Route::post('/projects/{project}/assistant/sources', [\App\Http\Controllers\StAssistantController::class, 'upload'])->middleware('throttle:ai-upload')->name('projects.assistant.upload');
+    Route::get('/projects/{project}/assistant/sources/{document}', [\App\Http\Controllers\StAssistantController::class, 'source'])->name('projects.assistant.source');
+    Route::get('/projects/{project}/assistant/sources/{document}/download', [\App\Http\Controllers\StAssistantController::class, 'download'])->name('projects.assistant.download');
+    Route::delete('/projects/{project}/assistant/sources/{document}', [\App\Http\Controllers\StAssistantController::class, 'remove'])->name('projects.assistant.remove');
+    Route::post('/projects/{project}/assistant/request', [\App\Http\Controllers\StAssistantController::class, 'request'])->middleware('throttle:ai-request')->name('projects.assistant.request');
+    Route::post('/projects/{project}/assistant/{suggestion}/apply', [\App\Http\Controllers\StAssistantController::class, 'apply'])->middleware('throttle:ai-suggestion-apply')->name('projects.assistant.apply');
+    Route::get('/projects/{project}/ai', [AiController::class, 'index'])->name('projects.ai.index');
+    Route::post('/projects/{project}/ai', [AiController::class, 'request'])->name('projects.ai.request');
+    Route::post('/projects/{project}/ai/{run}/apply', [AiController::class, 'apply'])->name('projects.ai.apply');
+    Route::post('/projects/{project}/evidence', [EvidenceController::class, 'store'])->name('projects.evidence.store');
+    Route::get('/projects/{project}/evidence/{evidence}/download', [EvidenceController::class, 'download'])->name('projects.evidence.download');
+    Route::post('/projects/{project}/evidence/{evidence}/links', [EvidenceController::class, 'link'])->name('projects.evidence.link');
+    Route::post('/projects/{project}/statements', [WorkbenchController::class, 'statement'])->name('projects.statements.store');
+    Route::post('/projects/{project}/requirements', [WorkbenchController::class, 'requirement'])->name('projects.requirements.store');
+    Route::post('/projects/{project}/trace-links', [WorkbenchController::class, 'link'])->name('projects.trace.store');
+    Route::post('/projects/{project}/structured/activate', \App\Http\Controllers\ActivateStructuredDraftController::class)->middleware('throttle:structured-activate')->name('projects.structured.activate');
+    Route::post('/projects/{project}/structured/save', [\App\Http\Controllers\StructuredDraftController::class, 'save'])->middleware('throttle:structured-save')->name('projects.structured.save');
+    Route::post('/projects/{project}/structured/position', [\App\Http\Controllers\StructuredDraftController::class, 'position'])->middleware('throttle:structured-position')->name('projects.structured.position');
+    Route::get('/projects/{project}/structured/preview.pdf', [\App\Http\Controllers\StructuredDraftController::class, 'preview'])->middleware('throttle:structured-pdf')->name('projects.structured.preview');
+    Route::get('/projects/{project}/structured/final.pdf', [\App\Http\Controllers\StructuredDraftController::class, 'finalPdf'])->name('projects.structured.final');
+    Route::post('/projects/{project}/sections', [WorkbenchController::class, 'section'])->name('projects.sections.store');
+    Route::post('/projects', [ProjectController::class, 'store'])->name('projects.store');
+    Route::get('/projects/{project}/edit', [ProjectController::class, 'edit'])->name('projects.edit');
+    Route::put('/projects/{project}', [ProjectController::class, 'update'])->name('projects.update');
+    Route::delete('/projects/{project}', [ProjectController::class, 'destroy'])->name('projects.destroy');
+    Route::get('/projects/{project}/overview', [ProjectController::class, 'show'])->name('projects.overview');
+});

@@ -1,0 +1,15 @@
+{
+  "id": "/",
+  "name": "ST Workspace - Pusat Sertifikasi TKSS",
+  "short_name": "ST Workspace",
+  "description": "Workspace pengajuan dan penyusunan draf Security Target Pusat Sertifikasi TKSS.",
+  "start_url": "/dashboard",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#FFFFFF",
+  "theme_color": "#7BADE9",
+  "icons": [
+    { "src": "/icons/app-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "/icons/app-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

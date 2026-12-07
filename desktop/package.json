@@ -1,0 +1,14 @@
+{
+    "name":  "ccgen-desktop",
+    "version":  "0.1.0",
+    "private":  true,
+    "type":  "module",
+    "scripts":  {
+                    "tauri":  "tauri",
+                    "build":  "tauri build",
+                    "test":  "cargo test --manifest-path src-tauri/Cargo.toml --release --locked --target x86_64-pc-windows-gnu"
+                },
+    "devDependencies":  {
+                            "@tauri-apps/cli":  "^2.0.0"
+                        }
+}
