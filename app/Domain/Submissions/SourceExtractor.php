@@ -8,6 +8,7 @@ use Illuminate\Validation\ValidationException;
 class SourceExtractor {
  public function extract(UploadedFile $file): array {
   $extension=strtolower($file->getClientOriginalExtension());
+  if($extension==='zip')return app(SourceCodeExtractor::class)->extract($file);
   $path=$file->getRealPath();$notice=null;$units=[];
   if($extension==='pdf'){
    $p=new Process(['pdftotext','-enc','UTF-8','-f','1','-l','200','-layout',$path,'-']);$p->setTimeout(45);$outputBytes=0;$p->run(function($type,$buffer)use(&$outputBytes){$outputBytes+=strlen($buffer);if($outputBytes>2000000)$this->invalid('Teks PDF terlalu besar; pecah dokumen terlebih dahulu.');});

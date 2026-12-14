@@ -10,12 +10,12 @@ export async function reviewAi(page,checks,origin){
  await wait(()=>page.evaluate("Boolean(document.querySelector('[data-structured-editor]')?.stEditor)"));
  // This isolated fixture leaves exactly two starter fields for actual local inference.
  await page.evaluate("(async()=>{const root=document.querySelector('[data-structured-editor]');const fields=['st_title','developer','description','purpose','users','toe_type','deployment','physical_scope','logical_scope','evaluated_configuration'];for(const key of fields){const control=document.querySelector('#st-introduction-'+key);if(control&&!control.value){control.value='Isolated QA fixture, manually supplied';control.dispatchEvent(new Event('input',{bubbles:true}));}}for(const key of ['product_name','product_version']){const c=document.querySelector('#st-introduction-'+key);c.value='';c.dispatchEvent(new Event('input',{bubbles:true}));}await root.stEditor.flush();document.querySelector('[data-ai-open]').click();return true;})()");
- await wait(()=>page.evaluate("document.querySelector('[data-ai-scope]').options.length>2"));
+ await wait(()=>page.evaluate("document.querySelector('[data-ai-health]').textContent.length>0"));
  const uploaded=await page.evaluate("(async()=>{const f=new FormData();f.set('kind','product');f.set('file',new File(['The product name is Example Vault. The product version is 1.0. It is a desktop document organizer. No encryption or Common Criteria certification is claimed.'],'product-ui.txt',{type:'text/plain'}));return (await fetch(document.querySelector('[data-st-ai]').dataset.base+'/sources',{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:f})).status;})()");
  assert.equal(uploaded,201);
  await page.evaluate("document.querySelector('[data-ai-refresh]').click();true");
  await wait(()=>page.evaluate("document.querySelector('[data-ai-documents]').textContent.includes('product-ui.txt')"));
- await page.evaluate("document.querySelector('[data-ai-start]').click();true");
+ await page.evaluate("(async()=>{const r=await fetch(document.querySelector('[data-st-ai]').dataset.base+'/batches',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({scope:'starter'})});if(!r.ok)throw new Error('Batch '+r.status);document.querySelector('[data-ai-refresh]').click();return true;})()");
  await wait(()=>page.evaluate("document.querySelector('[data-ai-progress]').textContent.includes('/2 kolom')"));
  await page.screenshot('local-ai-queued.png');
  await wait(async()=>{

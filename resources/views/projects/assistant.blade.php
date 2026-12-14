@@ -5,11 +5,11 @@
 @if(session('status'))<p class="ui-notice" role="status">{{ session('status') }}</p>@endif
 @if($errors->any())<p class="ui-notice warning" role="alert">{{ $errors->first() }}</p>@endif
 <div class="ui-notice {{ $health['ready']?'':'warning' }}">{{ $health['message'] }}</div>
-<p class="ui-muted">Unggah PRD / arsitektur / panduan produk yang dievaluasi. PRD aplikasi ccgen hanya menjelaskan generator. Persyaratan yang masih berupa rencana belum membuktikan implementasi. Jangan memakai klaim produk lain.</p>
+<p class="ui-muted">Unggah ZIP source code / PRD / arsitektur / panduan produk yang dievaluasi. PRD aplikasi ccgen hanya menjelaskan generator. Persyaratan yang masih berupa rencana belum membuktikan implementasi. Jangan memakai klaim produk lain.</p>
 <div class="ui-card mb-5"><h2>1. Dokumen sumber privat</h2>
 @can('update',$project)<form method="post" enctype="multipart/form-data" action="{{ route('projects.assistant.upload',$project) }}" class="ui-stack">@csrf
 <div class="form-field"><label for="ai-kind">Jenis sumber</label><select id="ai-kind" name="kind"><option value="product">Dokumentasi produk TOE</option><option value="standard">Standar CC / PP — referensi persyaratan</option></select></div>
-<div class="form-field"><label for="ai-file">PDF, DOCX atau TXT UTF-8 · maksimal 10 MB</label><input id="ai-file" name="file" type="file" accept=".pdf,.docx,.txt" required></div>
+<div class="form-field"><label for="ai-file">ZIP source code, PDF, DOCX atau TXT UTF-8 · maksimal 20 MB</label><input id="ai-file" name="file" type="file" accept=".zip,.pdf,.docx,.txt" required></div>
 <button class="ui-button" type="submit">Unggah &amp; baca dokumen</button>
 </form>@endcan
 <p class="ui-muted text-xs">Maksimum 20 dokumen aktif. PDF scan memerlukan OCR. Sumber dan kutipan hanya dapat dibuka anggota pengajuan ini.</p>

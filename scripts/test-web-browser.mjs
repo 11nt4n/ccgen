@@ -29,7 +29,9 @@ try{
  const email=env('DEMO_ADMIN_EMAIL'),password=env('DEMO_SEED_PASSWORD');assert(email&&password);
  await client.evaluate("document.querySelector('#email').value="+JSON.stringify(email)+";document.querySelector('#password').value="+JSON.stringify(password)+";document.querySelector('.login-form').requestSubmit();true");
  await wait(()=>client.evaluate("location.pathname==='/dashboard'"));checks.push('Browser login reaches Laravel dashboard using MySQL');
- const {reviewStructured}=await import('../desktop/tests/structured-review.mjs');await reviewStructured(client,checks,origin);
+ if(process.env.CCGEN_WEB_SOURCE_ONLY!=='1'){const {reviewStructured}=await import('../desktop/tests/structured-review.mjs');await reviewStructured(client,checks,origin);}
+ if(process.env.CCGEN_WEB_FOLDER_UPLOAD==='1'){const {reviewFolderUpload}=await import('../desktop/tests/folder-upload.mjs');await reviewFolderUpload(client,checks,origin);}
+ if(process.env.CCGEN_WEB_SOURCE_AI==='1'){const {reviewSourceCode}=await import('../desktop/tests/source-code-review.mjs');await reviewSourceCode(client,checks,origin);}
  if(process.env.CCGEN_WEB_LIVE_AI==='1'){const {reviewDummyPrd}=await import('../desktop/tests/dummy-prd-ai.mjs');await reviewDummyPrd(client,checks,origin);}
  // The structured QA leaves a clean dashboard; verify normal browser logout.
  await client.evaluate("document.querySelector('form[action$=\"/logout\"]').requestSubmit();true");

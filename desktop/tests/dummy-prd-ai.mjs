@@ -31,7 +31,7 @@ export async function reviewDummyPrd(page,checks,origin){
  const panel=()=>page.evaluate("(async()=>{const r=await fetch('/projects/"+id+"/assistant/panel',{headers:{Accept:'application/json'}});if(!r.ok)throw new Error('Panel '+r.status);return r.json();})()");
  const readSt=()=>page.evaluate("(async()=>{const r=await fetch('/projects/"+id+"/workbench');if(!r.ok)throw new Error('ST '+r.status);const d=new DOMParser().parseFromString(await r.text(),'text/html');return JSON.parse(d.querySelector('[data-structured-editor]').dataset.state);})()");
  async function runBatch(scope,total,label){
-  await page.evaluate("document.querySelector('[data-ai-scope]').value="+JSON.stringify(scope)+";document.querySelector('[data-ai-start]').click();true");
+  await page.evaluate("(async()=>{const r=await fetch(document.querySelector('[data-st-ai]').dataset.base+'/batches',{method:'POST',headers:{Accept:'application/json','Content-Type':'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:JSON.stringify({scope:"+JSON.stringify(scope)+"})});if(!r.ok)throw new Error('Batch '+r.status);document.querySelector('[data-ai-refresh]').click();return true;})()");
   const started=Date.now();let current;
   await wait(async()=>{
    current=await panel();
@@ -56,8 +56,8 @@ export async function reviewDummyPrd(page,checks,origin){
   await wait(()=>page.evaluate("Boolean(document.querySelector('[data-st-ai]')?.dataset.initialized)"),'initialize package AI');
   assert.equal(await page.evaluate("Boolean(document.querySelector('[data-structured-editor]'))"),false);
   await page.evaluate("document.querySelector('[data-ai-open]').click();true");
-  await wait(()=>page.evaluate("document.querySelector('[data-ai-scope]').options.length>2"),'load panel');
-  const upload=await page.evaluate("(async()=>{const form=document.querySelector('[data-ai-upload]'),transfer=new DataTransfer();transfer.items.add(new File(["+JSON.stringify(text)+"],"+JSON.stringify(filename)+",{type:'text/plain'}));form.querySelector('input[type=file]').files=transfer.files;form.requestSubmit();return true;})()");
+  await wait(()=>page.evaluate("document.querySelector('[data-ai-health]').textContent.length>0"),'load panel');
+  const upload=await page.evaluate("(async()=>{const form=document.querySelector('[data-ai-upload]'),transfer=new DataTransfer();transfer.items.add(new File(["+JSON.stringify(text)+"],"+JSON.stringify(filename)+",{type:'text/plain'}));form.querySelector('input[type=file]').files=transfer.files;return fetch(document.querySelector('[data-st-ai]').dataset.base+'/sources',{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:new FormData(form)}).then(r=>{if(!r.ok)throw new Error('Upload '+r.status);document.querySelector('[data-ai-refresh]').click();return true;});})()");
   assert(upload);
   await wait(()=>page.evaluate("document.querySelector('[data-ai-documents]').textContent.includes("+JSON.stringify(filename)+")"),'upload dummy PRD');
   assert.equal((await panel()).counts.starter,4);
@@ -108,7 +108,7 @@ export async function reviewDummyPrd(page,checks,origin){
   await visit('/projects/'+id+'/assurance');
   await wait(()=>page.evaluate("Boolean(document.querySelector('[data-st-ai]')?.dataset.initialized)"),'reopen package AI');
   await page.evaluate("document.querySelector('[data-ai-open]').click();true");
-  await wait(()=>page.evaluate("document.querySelector('[data-ai-scope]').options.length>2"),'reload panel scopes');
+  await wait(()=>page.evaluate("document.querySelector('[data-ai-health]').textContent.length>0"),'reload panel scopes');
   assert.equal((await panel()).counts.introduction,1);
   const second=await runBatch('introduction',1,'local inference: missing security evidence');
   const missing=second.items[0];

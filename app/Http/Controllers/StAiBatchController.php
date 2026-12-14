@@ -21,7 +21,7 @@ class StAiBatchController extends Controller {
   $state=$draft->state($project);
   $data=$request->validate(['scope'=>['required',Rule::in(array_merge(['starter','all'],array_keys($state['schema']['sections'])))]]);
   $health=$local->health();if(!$health['ready'])throw ValidationException::withMessages(['ai'=>$health['message']]);
-  if(!DB::table('st_ai_documents')->where('project_id',$project->id)->where('kind','product')->whereNull('deleted_at')->exists())throw ValidationException::withMessages(['file'=>'Unggah PRD / dokumentasi produk terlebih dahulu.']);
+  if(!DB::table('st_ai_documents')->where('project_id',$project->id)->where('kind','product')->whereNull('deleted_at')->exists())throw ValidationException::withMessages(['file'=>'Unggah ZIP source code atau dokumentasi produk terlebih dahulu.']);
   $targets=$assistant->targets($state,$data['scope']);
   if(!$targets)throw ValidationException::withMessages(['scope'=>'Tidak ada kolom kosong yang berlaku pada pilihan ini. Anda tetap bisa mengedit semua isian manual.']);
   $id=DB::transaction(function()use($project,$request,$targets){

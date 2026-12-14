@@ -69,3 +69,13 @@ Akses publik belum diaktifkan karena domain dan server belum tersedia. Server lo
 Tersedia form seluruh 13 komponen EAL1, namun kelengkapan isian bukan hasil evaluasi. Bukti implementasi, pengujian independen dan keputusan sertifikasi tidak dibuat otomatis. Preview tetap draf dan penguncian PDF final mengikuti validasi yang tersedia.
 
 Kode desktop lama dipertahankan sebagai arsip kompatibilitas; jalur utama sekarang adalah web.
+
+## Bantuan ST dari source code
+
+Panel AI menerima ZIP source produk, menampilkan cakupan indeks dan kutipan file/baris, lalu mengusulkan isian ST untuk ditinjau pengguna. Log eksekusi dapat menjadi bukti pelengkap. Pengisian manual tetap tersedia.
+
+Source Secure Vault tersedia sebagai arsip privat .runtime/reports/secure-vault-source.zip. Bukti pengujian berada di secure-vault-execution-evidence.txt pada direktori yang sama.
+
+Eksekusi otomatis ZIP membutuhkan sandbox terisolasi di D yang belum tersedia. Tombol eksekusi diblokir sampai verifikasi engine terpenuhi. Pengujian repository Secure Vault oleh operator sudah dilakukan dengan data sintetis dan menemukan satu pemeriksaan audit yang gagal.
+
+Panduan: [ST dari source code](docs/ST-DARI-SOURCE-CODE.md).

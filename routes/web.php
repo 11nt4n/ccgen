@@ -52,6 +52,7 @@ Route::middleware('auth')->group(function () {
     Route::post('/projects/{project}/documents/{artifact}/review/{section}', [ReviewController::class, 'review'])->name('projects.documents.review.store');
     Route::post('/projects/{project}/documents/{artifact}/approve', [ReviewController::class, 'approve'])->name('projects.documents.approve');
     Route::get('/projects/{project}/audit', [ReviewController::class, 'audit'])->name('projects.audit');
+    Route::post('/projects/{project}/assistant/execute', [\App\Http\Controllers\SourceExecutionController::class, 'start'])->middleware('throttle:source-execute')->name('projects.assistant.execute');
     Route::get('/projects/{project}/assistant/panel', [\App\Http\Controllers\StAiBatchController::class, 'state'])->name('projects.assistant.panel');
     Route::post('/projects/{project}/assistant/batches', [\App\Http\Controllers\StAiBatchController::class, 'start'])->middleware('throttle:ai-start')->name('projects.assistant.batches.start');
     Route::post('/projects/{project}/assistant/batches/{batch}/apply', [\App\Http\Controllers\StAiBatchController::class, 'apply'])->middleware('throttle:ai-apply')->name('projects.assistant.batches.apply');

@@ -22,19 +22,21 @@ class StAssistantController extends Controller {
  }
  public function upload(Request $request,Project $project,SourceExtractor $extractor){
   Gate::authorize('update',$project);abort_unless($project->st_form_version_id,422);
-  $request->validate(['file'=>['required','file','max:10240','extensions:pdf,docx,txt'],'kind'=>['required',Rule::in(['product','standard'])]]);
+  $request->validate(['file'=>['required','file','max:20480','extensions:pdf,docx,txt,zip'],'kind'=>['required',Rule::in(['product','standard'])]]);
   abort_if(DB::table('st_ai_documents')->where('project_id',$project->id)->whereNull('deleted_at')->count()>=20,422,'Maksimal 20 dokumen aktif per pengajuan.');
-  $file=$request->file('file');$extracted=$extractor->extract($file);
+  $file=$request->file('file');
+  if(strtolower($file->getClientOriginalExtension())==='zip'&&$request->input('kind')!=='product')throw ValidationException::withMessages(['kind'=>'Source code harus menjadi bukti produk, bukan standar.']);
+  $extracted=$extractor->extract($file);
   $disk=Storage::disk('private');$path=$disk->putFile('ai-sources/'.$project->id,$file);
   try{
    DB::transaction(function()use($request,$project,$file,$extracted,$path,$disk){
     $name=mb_substr(preg_replace('/[\x00-\x1f\x7f]/','',basename(str_replace('\\','/',$file->getClientOriginalName()))),0,240);
-    $id=DB::table('st_ai_documents')->insertGetId(['project_id'=>$project->id,'uploaded_by'=>$request->user()->id,'name'=>$name,'path'=>$path,'kind'=>$request->input('kind'),'sha256'=>hash_file('sha256',$disk->path($path)),'size_bytes'=>$file->getSize(),'chunk_count'=>count($extracted['chunks']),'extraction_notice'=>$extracted['notice'],'created_at'=>now(),'updated_at'=>now()]);
+    $id=DB::table('st_ai_documents')->insertGetId(['project_id'=>$project->id,'uploaded_by'=>$request->user()->id,'name'=>$name,'path'=>$path,'kind'=>$request->input('kind'),'sha256'=>hash_file('sha256',$disk->path($path)),'size_bytes'=>$file->getSize(),'chunk_count'=>count($extracted['chunks']),'extraction_notice'=>$extracted['notice'],'source_type'=>$extracted['source_type']??'document','analysis_report'=>isset($extracted['report'])?json_encode($extracted['report'],JSON_THROW_ON_ERROR):null,'created_at'=>now(),'updated_at'=>now()]);
     foreach($extracted['chunks'] as $chunk)DB::table('st_ai_chunks')->insert(['document_id'=>$id]+$chunk);
     $this->audit($project,$request->user()->id,'st.ai.source.uploaded',$id);
    });
   }catch(\Throwable $e){$disk->delete($path);throw $e;}
-  if($request->expectsJson())return response()->json(['status'=>'Dokumen berhasil dibaca.'],201);
+  if($request->expectsJson())return response()->json(['status'=>'Sumber berhasil diindeks. Tinjau cakupan sebelum menjalankan bantuan AI.','analysis'=>$extracted['report']??null],201);
   return back()->with('status','Dokumen berhasil dibaca. Periksa kutipan, lalu pilih field untuk dibantu.');
  }
  public function source(Project $project,int $document){

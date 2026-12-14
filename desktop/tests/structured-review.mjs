@@ -28,7 +28,7 @@ export async function reviewStructured(page,checks,origin){
     const id=await create('EAL2');
     assert.equal(await page.evaluate("Boolean(document.querySelector('[data-ai-open]'))"),true);
     await page.evaluate("document.querySelector('[data-ai-open]').click();true");
-    await wait(()=>page.evaluate("document.querySelector('[data-ai-scope]').options.length>2"));
+    await wait(()=>page.evaluate("document.querySelector('[data-ai-health]').textContent.length>0"));
     assert.equal(await page.evaluate("document.querySelector('#st-ai-panel').hidden"),false);
     assert.equal(await page.evaluate("document.querySelectorAll('a').length && [...document.querySelectorAll('a')].some(a=>a.textContent.includes('Bantu isi dari dokumen'))"),false);
     const upload=await page.evaluate("(async()=>{const data=new FormData();data.append('kind','product');data.append('file',new File(['The product name is QA Vault. This is a software product for document management.'],'QA-PRD.txt',{type:'text/plain'}));const response=await fetch(document.querySelector('[data-st-ai]').dataset.base+'/sources',{method:'POST',headers:{Accept:'application/json','X-CSRF-TOKEN':document.querySelector('meta[name=csrf-token]').content},body:data});return response.status;})()");
@@ -91,7 +91,7 @@ export async function reviewStructured(page,checks,origin){
         if(component==='ADV_FSP.1'){
             assert.equal(await page.evaluate("Boolean(document.querySelector('[data-ai-open]'))"),true);
             await page.evaluate("document.querySelector('[data-ai-open]').click();true");
-            await wait(()=>page.evaluate("document.querySelector('#st-ai-panel').hidden===false && document.querySelector('[data-ai-scope]').options.length>2"));
+            await wait(()=>page.evaluate("document.querySelector('#st-ai-panel').hidden===false && document.querySelector('[data-ai-health]').textContent.length>0"));
             await page.screenshot('eal1-package-ai-panel.png');
             await page.evaluate("document.querySelector('[data-ai-close]').click();true");
             assert.equal(await page.evaluate("document.querySelector('#st-ai-panel').hidden"),true);

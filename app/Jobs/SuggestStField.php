@@ -18,7 +18,7 @@ class SuggestStField implements ShouldQueue {
   $snapshot=json_decode($run->input_snapshot,true,512,JSON_THROW_ON_ERROR);
   if(!Project::find($run->project_id)||!$assistant->sourcesActive($run->project_id,$snapshot))throw new \RuntimeException('Source unavailable');
   DB::table('st_ai_suggestions')->where('id',$run->id)->update(['status'=>'processing','updated_at'=>now()]);
-  $schema=$assistant->outputSchema($snapshot['definition']);
+  $schema=$assistant->outputSchema($snapshot['definition'],$snapshot['sources']);
   $response=Http::connectTimeout(10)->timeout(1400)->post(rtrim(config('services.ai.ollama_url'),'/').'/api/chat',[
    'model'=>$run->model,'stream'=>false,'think'=>false,'keep_alive'=>'2m','format'=>$schema,
    'messages'=>[

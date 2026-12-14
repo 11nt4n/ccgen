@@ -29,7 +29,7 @@ class FillStBatch implements ShouldQueue {
    $snapshot=$assistant->snapshot($project,$target['section'],$target['field']);
    $snapshot['base_value_hash']=StBatchAssistant::fingerprint($values[$target['field']]??null,$field);
    $json=json_encode($snapshot,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR);
-   $alias='field_'.count($snapshots);$snapshots[$alias]=$snapshot;$properties[$alias]=$assistant->outputSchema($field);
+   $alias='field_'.count($snapshots);$snapshots[$alias]=$snapshot;$properties[$alias]=$assistant->outputSchema($field,$snapshot['sources']);
    foreach($snapshot['sources'] as $source)$sources[$source['chunk_id']]=$source;
    $ids[$alias]=DB::table('st_ai_suggestions')->insertGetId(['project_id'=>$project->id,'requested_by'=>$batch->requested_by,'st_form_version_id'=>$batch->st_form_version_id,'section_key'=>$target['section'],'field_key'=>$target['field'],'base_revision'=>$snapshot['base_revision'],'model'=>config('services.ai.model'),'prompt_version'=>'st-batch-v2','status'=>'processing','batch_id'=>$batch->id,'input_snapshot'=>$json,'input_sha256'=>hash('sha256',$json),'created_at'=>now(),'updated_at'=>now()]);
   }
@@ -49,7 +49,10 @@ class FillStBatch implements ShouldQueue {
      if(!$assistant->sourcesActive($project->id,$snapshot))throw new \RuntimeException('Source removed');
      $value=$assistant->validateResult($results[$alias]??[],$snapshot);
      DB::table('st_ai_suggestions')->where('id',$ids[$alias])->update(['status'=>'completed','result'=>json_encode($value,JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR),'updated_at'=>now()]);
-    }catch(\Throwable){
+    }catch(\Throwable $validationError){
+     \Illuminate\Support\Facades\Log::warning('AI proposal rejected',['run_id'=>$ids[$alias],'field'=>$snapshot['field'],'reason'=>$validationError->getMessage()]);
+     // Private diagnostics only; rejected model output is never returned as an applicable proposal.
+     \Illuminate\Support\Facades\Storage::disk('private')->put('ai-rejections/'.$ids[$alias].'.json',json_encode(['reason'=>$validationError->getMessage(),'field'=>$snapshot['field'],'result'=>$results[$alias]??null],JSON_UNESCAPED_UNICODE|JSON_THROW_ON_ERROR));
      DB::table('st_ai_suggestions')->where('id',$ids[$alias])->update(['status'=>'failed','error_message'=>'Usulan tidak lolos pemeriksaan format / kutipan. Field tetap dapat diisi manual.','updated_at'=>now()]);
     }
    }
